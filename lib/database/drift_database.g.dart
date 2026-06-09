@@ -24,6 +24,11 @@ class $SchedulesTable extends Schedules
   late final GeneratedColumn<String> content = GeneratedColumn<String>(
       'content', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<int> amount = GeneratedColumn<int>(
+      'amount', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
   static const VerificationMeta _dateMeta = const VerificationMeta('date');
   @override
   late final GeneratedColumn<DateTime> date = GeneratedColumn<DateTime>(
@@ -42,7 +47,8 @@ class $SchedulesTable extends Schedules
       'end_time', aliasedName, false,
       type: DriftSqlType.int, requiredDuringInsert: true);
   @override
-  List<GeneratedColumn> get $columns => [id, content, date, startTime, endTime];
+  List<GeneratedColumn> get $columns =>
+      [id, content, amount, date, startTime, endTime];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -61,6 +67,12 @@ class $SchedulesTable extends Schedules
           content.isAcceptableOrUnknown(data['content']!, _contentMeta));
     } else if (isInserting) {
       context.missing(_contentMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(_amountMeta,
+          amount.isAcceptableOrUnknown(data['amount']!, _amountMeta));
+    } else if (isInserting) {
+      context.missing(_amountMeta);
     }
     if (data.containsKey('date')) {
       context.handle(
@@ -93,6 +105,8 @@ class $SchedulesTable extends Schedules
           .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
       content: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}content'])!,
+      amount: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}amount'])!,
       date: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}date'])!,
       startTime: attachedDatabase.typeMapping
@@ -111,12 +125,14 @@ class $SchedulesTable extends Schedules
 class Schedule extends DataClass implements Insertable<Schedule> {
   final int id;
   final String content;
+  final int amount;
   final DateTime date;
   final int startTime;
   final int endTime;
   const Schedule(
       {required this.id,
       required this.content,
+      required this.amount,
       required this.date,
       required this.startTime,
       required this.endTime});
@@ -125,6 +141,7 @@ class Schedule extends DataClass implements Insertable<Schedule> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['content'] = Variable<String>(content);
+    map['amount'] = Variable<int>(amount);
     map['date'] = Variable<DateTime>(date);
     map['start_time'] = Variable<int>(startTime);
     map['end_time'] = Variable<int>(endTime);
@@ -135,6 +152,7 @@ class Schedule extends DataClass implements Insertable<Schedule> {
     return SchedulesCompanion(
       id: Value(id),
       content: Value(content),
+      amount: Value(amount),
       date: Value(date),
       startTime: Value(startTime),
       endTime: Value(endTime),
@@ -147,6 +165,7 @@ class Schedule extends DataClass implements Insertable<Schedule> {
     return Schedule(
       id: serializer.fromJson<int>(json['id']),
       content: serializer.fromJson<String>(json['content']),
+      amount: serializer.fromJson<int>(json['amount']),
       date: serializer.fromJson<DateTime>(json['date']),
       startTime: serializer.fromJson<int>(json['startTime']),
       endTime: serializer.fromJson<int>(json['endTime']),
@@ -158,6 +177,7 @@ class Schedule extends DataClass implements Insertable<Schedule> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'content': serializer.toJson<String>(content),
+      'amount': serializer.toJson<int>(amount),
       'date': serializer.toJson<DateTime>(date),
       'startTime': serializer.toJson<int>(startTime),
       'endTime': serializer.toJson<int>(endTime),
@@ -167,12 +187,14 @@ class Schedule extends DataClass implements Insertable<Schedule> {
   Schedule copyWith(
           {int? id,
           String? content,
+          int? amount,
           DateTime? date,
           int? startTime,
           int? endTime}) =>
       Schedule(
         id: id ?? this.id,
         content: content ?? this.content,
+        amount: amount ?? this.amount,
         date: date ?? this.date,
         startTime: startTime ?? this.startTime,
         endTime: endTime ?? this.endTime,
@@ -181,6 +203,7 @@ class Schedule extends DataClass implements Insertable<Schedule> {
     return Schedule(
       id: data.id.present ? data.id.value : this.id,
       content: data.content.present ? data.content.value : this.content,
+      amount: data.amount.present ? data.amount.value : this.amount,
       date: data.date.present ? data.date.value : this.date,
       startTime: data.startTime.present ? data.startTime.value : this.startTime,
       endTime: data.endTime.present ? data.endTime.value : this.endTime,
@@ -192,6 +215,7 @@ class Schedule extends DataClass implements Insertable<Schedule> {
     return (StringBuffer('Schedule(')
           ..write('id: $id, ')
           ..write('content: $content, ')
+          ..write('amount: $amount, ')
           ..write('date: $date, ')
           ..write('startTime: $startTime, ')
           ..write('endTime: $endTime')
@@ -200,13 +224,15 @@ class Schedule extends DataClass implements Insertable<Schedule> {
   }
 
   @override
-  int get hashCode => Object.hash(id, content, date, startTime, endTime);
+  int get hashCode =>
+      Object.hash(id, content, amount, date, startTime, endTime);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Schedule &&
           other.id == this.id &&
           other.content == this.content &&
+          other.amount == this.amount &&
           other.date == this.date &&
           other.startTime == this.startTime &&
           other.endTime == this.endTime);
@@ -215,12 +241,14 @@ class Schedule extends DataClass implements Insertable<Schedule> {
 class SchedulesCompanion extends UpdateCompanion<Schedule> {
   final Value<int> id;
   final Value<String> content;
+  final Value<int> amount;
   final Value<DateTime> date;
   final Value<int> startTime;
   final Value<int> endTime;
   const SchedulesCompanion({
     this.id = const Value.absent(),
     this.content = const Value.absent(),
+    this.amount = const Value.absent(),
     this.date = const Value.absent(),
     this.startTime = const Value.absent(),
     this.endTime = const Value.absent(),
@@ -228,16 +256,19 @@ class SchedulesCompanion extends UpdateCompanion<Schedule> {
   SchedulesCompanion.insert({
     this.id = const Value.absent(),
     required String content,
+    required int amount,
     required DateTime date,
     required int startTime,
     required int endTime,
   })  : content = Value(content),
+        amount = Value(amount),
         date = Value(date),
         startTime = Value(startTime),
         endTime = Value(endTime);
   static Insertable<Schedule> custom({
     Expression<int>? id,
     Expression<String>? content,
+    Expression<int>? amount,
     Expression<DateTime>? date,
     Expression<int>? startTime,
     Expression<int>? endTime,
@@ -245,6 +276,7 @@ class SchedulesCompanion extends UpdateCompanion<Schedule> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (content != null) 'content': content,
+      if (amount != null) 'amount': amount,
       if (date != null) 'date': date,
       if (startTime != null) 'start_time': startTime,
       if (endTime != null) 'end_time': endTime,
@@ -254,12 +286,14 @@ class SchedulesCompanion extends UpdateCompanion<Schedule> {
   SchedulesCompanion copyWith(
       {Value<int>? id,
       Value<String>? content,
+      Value<int>? amount,
       Value<DateTime>? date,
       Value<int>? startTime,
       Value<int>? endTime}) {
     return SchedulesCompanion(
       id: id ?? this.id,
       content: content ?? this.content,
+      amount: amount ?? this.amount,
       date: date ?? this.date,
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
@@ -274,6 +308,9 @@ class SchedulesCompanion extends UpdateCompanion<Schedule> {
     }
     if (content.present) {
       map['content'] = Variable<String>(content.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<int>(amount.value);
     }
     if (date.present) {
       map['date'] = Variable<DateTime>(date.value);
@@ -292,6 +329,7 @@ class SchedulesCompanion extends UpdateCompanion<Schedule> {
     return (StringBuffer('SchedulesCompanion(')
           ..write('id: $id, ')
           ..write('content: $content, ')
+          ..write('amount: $amount, ')
           ..write('date: $date, ')
           ..write('startTime: $startTime, ')
           ..write('endTime: $endTime')
@@ -314,6 +352,7 @@ abstract class _$LocalDatabase extends GeneratedDatabase {
 typedef $$SchedulesTableCreateCompanionBuilder = SchedulesCompanion Function({
   Value<int> id,
   required String content,
+  required int amount,
   required DateTime date,
   required int startTime,
   required int endTime,
@@ -321,6 +360,7 @@ typedef $$SchedulesTableCreateCompanionBuilder = SchedulesCompanion Function({
 typedef $$SchedulesTableUpdateCompanionBuilder = SchedulesCompanion Function({
   Value<int> id,
   Value<String> content,
+  Value<int> amount,
   Value<DateTime> date,
   Value<int> startTime,
   Value<int> endTime,
@@ -340,6 +380,9 @@ class $$SchedulesTableFilterComposer
 
   ColumnFilters<String> get content => $composableBuilder(
       column: $table.content, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get amount => $composableBuilder(
+      column: $table.amount, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get date => $composableBuilder(
       column: $table.date, builder: (column) => ColumnFilters(column));
@@ -366,6 +409,9 @@ class $$SchedulesTableOrderingComposer
   ColumnOrderings<String> get content => $composableBuilder(
       column: $table.content, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get amount => $composableBuilder(
+      column: $table.amount, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get date => $composableBuilder(
       column: $table.date, builder: (column) => ColumnOrderings(column));
 
@@ -390,6 +436,9 @@ class $$SchedulesTableAnnotationComposer
 
   GeneratedColumn<String> get content =>
       $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<int> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
 
   GeneratedColumn<DateTime> get date =>
       $composableBuilder(column: $table.date, builder: (column) => column);
@@ -426,6 +475,7 @@ class $$SchedulesTableTableManager extends RootTableManager<
           updateCompanionCallback: ({
             Value<int> id = const Value.absent(),
             Value<String> content = const Value.absent(),
+            Value<int> amount = const Value.absent(),
             Value<DateTime> date = const Value.absent(),
             Value<int> startTime = const Value.absent(),
             Value<int> endTime = const Value.absent(),
@@ -433,6 +483,7 @@ class $$SchedulesTableTableManager extends RootTableManager<
               SchedulesCompanion(
             id: id,
             content: content,
+            amount: amount,
             date: date,
             startTime: startTime,
             endTime: endTime,
@@ -440,6 +491,7 @@ class $$SchedulesTableTableManager extends RootTableManager<
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
             required String content,
+            required int amount,
             required DateTime date,
             required int startTime,
             required int endTime,
@@ -447,6 +499,7 @@ class $$SchedulesTableTableManager extends RootTableManager<
               SchedulesCompanion.insert(
             id: id,
             content: content,
+            amount: amount,
             date: date,
             startTime: startTime,
             endTime: endTime,
